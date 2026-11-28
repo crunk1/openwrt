@@ -1,0 +1,30 @@
+Subject: [PATCH] wifi: mt76: mt7996: accept EEPROM with iFEM 2.4 GHz and eFEM
+ 5 GHz
+
+MT7996 FEM detection only looks at the first a-die. Boards that pair an
+MT7975 (internal 2.4 GHz FEM) with MT7977 a-dies and external 5/6 GHz
+FEMs, such as the Gemtek W1701K, are classified as FEM_INT, and their
+calibration EEPROM is rejected in favour of the default bin because it
+does not claim an internal FEM on 5 GHz:
+
+  mt7996e 0000:01:00.0: eeprom load fail, use default bin
+
+Accept that combination on MT7996. The variant stays FEM_INT, so the
+cal-free data of the first a-die is still read with the MT7975 layout.
+---
+ mt7996/eeprom.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/mt7996/eeprom.c
++++ b/mt7996/eeprom.c
+@@ -110,7 +110,9 @@ static bool mt7996_eeprom_variant_valid(
+ 	    !(fem[0] == FEM_EXT && fem[1] == FEM_EXT))
+ 		return false;
+ 	else if (dev->var.fem == MT7996_FEM_INT &&
+-		 !(fem[0] == FEM_INT && fem[1] == FEM_INT))
++		 !(fem[0] == FEM_INT &&
++		   (fem[1] == FEM_INT ||
++		    (fem[1] == FEM_EXT && is_mt7996(&dev->mt76)))))
+ 		return false;
+ 	else if (dev->var.fem == MT7996_FEM_MIX &&
+ 		 !(fem[0] == FEM_INT && fem[1] == FEM_EXT))
