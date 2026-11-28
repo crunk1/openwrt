@@ -1,0 +1,31 @@
+Subject: [PATCH] net: airoha: fix endless loop in airoha_dev_xmit()
+
+Linux 6.12.114 carries a stable backport of "net: airoha: Do not read
+uninitialized fragment address in airoha_dev_xmit()" that keeps the for
+loop and skips the fragment read with a continue. Patch 154 backports
+the same commit in its upstream form and turns the loop into
+while (true). With both applied the continue never reaches the exit
+check, so the first transmitted packet spins forever with the queue
+lock held:
+
+  list_add corruption. prev->next should be next ...
+  WARNING: ... at __list_add_valid_or_report
+   airoha_dev_xmit+0x6a8/0x6b4
+
+Drop the leftover check.
+---
+ drivers/net/ethernet/airoha/airoha_eth.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+--- a/drivers/net/ethernet/airoha/airoha_eth.c
++++ b/drivers/net/ethernet/airoha/airoha_eth.c
+@@ -2734,9 +2734,6 @@ static netdev_tx_t airoha_dev_xmit(struc
+ 		WRITE_ONCE(desc->msg1, cpu_to_le32(msg1));
+ 		WRITE_ONCE(desc->msg2, cpu_to_le32(0xffff));
+ 
+-		if (i == nr_frags - 1)
+-			continue;
+-
+ 		if (++i == nr_frags)
+ 			break;
+ 
