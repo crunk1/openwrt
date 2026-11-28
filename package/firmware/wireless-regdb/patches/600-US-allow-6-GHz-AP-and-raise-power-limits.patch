@@ -1,0 +1,29 @@
+US: allow 6 GHz access points and raise two power limits
+
+- 5150-5250 MHz: 23 -> 30 dBm, the limit for access points noted in the
+  comment above the rule.
+- 5925-7125 MHz: drop NO-IR so an indoor access point can start, and
+  raise the limit from 12 to 24 dBm (5 dBm/MHz at 80 MHz).
+
+The DFS ranges are left untouched.
+
+--- a/db.txt
++++ b/db.txt
+@@ -2081,7 +2081,7 @@
+ 	(920 - 928 @ 8), (30)
+ 	(2400 - 2472 @ 40), (30)
+ 	# 5.15 ~ 5.25 GHz: 30 dBm for master mode, 23 dBm for clients
+-	(5150 - 5250 @ 80), (23), AUTO-BW
++	(5150 - 5250 @ 80), (30), AUTO-BW
+ 	(5250 - 5350 @ 80), (24), DFS, AUTO-BW
+ 	# This range ends at 5725 MHz, but channel 144 extends to 5730 MHz.
+ 	# Since 5725 ~ 5730 MHz belongs to the next range which has looser
+@@ -2094,7 +2094,7 @@
+ 	(5850 - 5895 @ 40), (27), NO-OUTDOOR, AUTO-BW, NO-IR
+ 	# 6g band
+ 	# https://www.federalregister.gov/documents/2020/05/26/2020-11236/unlicensed-use-of-the-6ghz-band
+-	(5925 - 7125 @ 320), (12), NO-OUTDOOR, NO-IR
++	(5925 - 7125 @ 320), (24), NO-OUTDOOR
+ 	# 60g band
+ 	# reference: section IV-D https://docs.fcc.gov/public/attachments/FCC-16-89A1.pdf
+ 	# channels 1-6 EIRP=40dBm(43dBm peak)
